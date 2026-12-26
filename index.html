@@ -547,6 +547,16 @@ nav .sub a .done{white-space:nowrap}nav .sub a[data-l]{padding:6px 8px;gap:8px;f
 .kdel{max-width:520px;box-sizing:border-box}.kdel summary{cursor:pointer}
 @media(max-width:560px){header{gap:6px;padding-left:12px;padding-right:12px}header .brand{font-size:1.05rem}header .burger,header .snd{width:36px;height:36px}.elo-pill{padding:6px 8px;font-size:.85rem}}
 @media(max-width:350px){header #sndBtn{display:none}}
+/* Adminbereich */
+button.link{background:none;border:0;padding:0;font:inherit;color:var(--pri-t);text-decoration:underline;cursor:pointer}
+.adbars{display:flex;gap:10px;margin-top:12px;--h:170px}.adbars .ax{display:flex;flex-direction:column;justify-content:space-between;height:var(--h);font-size:.78rem;color:var(--muted);text-align:right;white-space:nowrap}.adbars .ax span{line-height:1;margin:-.5em 0}
+.adbars .pl{flex:1;min-width:0;display:flex;height:var(--h);margin-bottom:26px;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}
+.adbars .c{flex:1;min-width:0;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;outline:none}.adbars i{display:block;width:100%;max-width:24px;background:var(--pri);border-radius:4px 4px 0 0}
+.adbars .c>span{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.adbars .c:hover i,.adbars .c:focus-visible i{filter:brightness(1.2)}.adbars .c:hover::after,.adbars .c:focus-visible::after{content:attr(data-t);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--tip);color:var(--tip-t);font-size:.8rem;padding:3px 9px;border-radius:6px;white-space:nowrap;z-index:3}
+.adbars .c:nth-child(-n+3)::after{left:0!important;transform:none!important}.adbars .c:nth-last-child(-n+3)::after{left:auto!important;right:0;transform:none!important}
+.adtab{overflow-x:auto}.adtab table{width:100%}.adtab td,.adtab th{white-space:nowrap}.adtab th button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.adtab a{color:var(--pri-t)}.grid.adgrid{display:block;columns:2 340px;column-gap:14px;margin-top:14px}.adgrid .card{break-inside:avoid;margin:0 0 14px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 </style>
 </head>
@@ -1397,6 +1407,7 @@ function route(){
   else if(r.startsWith("modal/")) viewModalVerb(app, r.slice(6));
   else if(r==="abenteuer") viewRpg(app);
   else if(r==="konto"||r.startsWith("konto/")) viewKonto(app, r.slice(6));
+  else if(r==="admin"||r.startsWith("admin/")) viewAdmin(app, r.slice(6));
   else if(r==="tests") viewTests(app);
   else if(r.startsWith("x/")) viewExam(app, r.slice(2));
   else viewStart(app);
@@ -3803,7 +3814,7 @@ function rpgEnd(app,r,ends){
 /* Ohne Account liegt der Stand wie immer in impariamo_v1. Mit Account liegt er je Account getrennt auf dem Gerät
    (KEY) und wird nach jeder Änderung zum Dienst geschickt. rev zählt die Fassungen: Passt sie nicht, war ein
    anderes Gerät schneller, dann werden beide Stände zusammengeführt. */
-const KERR = {code:"Der Klassencode stimmt nicht.",name:"Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben ohne Umlaute, Zahlen, _ oder -.",pw:"Das Passwort braucht 8 bis 72 Zeichen.",weak:"Dieses Passwort ist zu leicht zu erraten.",
+const KERR = {admincode:"Der Admin-Code stimmt nicht oder wurde schon benutzt.",admin:"Dieser Account ist kein Admin.",code:"Der Klassencode stimmt nicht.",name:"Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben ohne Umlaute, Zahlen, _ oder -.",pw:"Das Passwort braucht 8 bis 72 Zeichen.",weak:"Dieses Passwort ist zu leicht zu erraten.",
   taken:"Diesen Benutzernamen gibt es schon.",recovery:"Benutzername und Rettungscode passen nicht zusammen.",login:"Benutzername oder Passwort stimmt nicht.",busy:"Gerade melden sich sehr viele an. Warte ein paar Minuten und versuche es noch einmal.",
   net:"Keine Verbindung. Prüfe dein Internet und versuche es noch einmal.",server:"Der Server antwortet gerade nicht richtig. Versuche es später noch einmal.",session:"Deine Anmeldung ist abgelaufen."};
 class KErr extends Error{ constructor(c){ super(KERR[c]||KERR.server); this.c=c; } }
@@ -3848,6 +3859,7 @@ function mergeSave(L,R){
   if(R.elo&&(R.elo.n||0)>(L.elo.n||0)) L.elo=R.elo;
   if(R.trip&&(R.trip.total||0)>(L.trip.total||0)) L.trip=R.trip;
   if(R.race&&R.race.rec){ if(!L.race) L.race=R.race; else { L.race.rec=L.race.rec||{}; for(const x in R.race.rec) if(!L.race.rec[x]) L.race.rec[x]=R.race.rec[x]; } }
+  if(R.time){ L.time=L.time||{}; for(const d in R.time){ const o=L.time[d]=L.time[d]||{}; for(const g in R.time[d]) o[g]=Math.max(o[g]||0,R.time[d][g]); } }
   if(R.rpgEnds) L.rpgEnds=[...new Set([...(L.rpgEnds||[]),...R.rpgEnds])];
   for(const f of ["place","rpg","tower"]) if(!L[f]&&R[f]) L[f]=R[f];
   return L;
@@ -3931,7 +3943,7 @@ function viewKonto(app,mode){
   } else {
     wrap("Account anlegen","Dein Fortschritt wird gespeichert und ist auf jedem Gerät da, auf dem du dich anmeldest.",kfield("kCode","Klassencode",'autocomplete="off"',"Den bekommst du von der Person, die dir den Link geschickt hat.")+KNAME("Ein Spitzname reicht. Nimm nicht deinen vollen Namen.")+KPW(true)
       +(g?`<label class="kcheck"><input type="checkbox" id="kTake" checked> <span>Bisherigen Fortschritt von diesem Gerät übernehmen (${g.words.length} Wörter, Elo ${Math.round(g.elo.r)})</span></label>`:"")
-      +'<div class="row"><button class="btn primary" type="submit">Account anlegen</button></div><p class="small muted" style="margin:0">Gespeichert werden nur Benutzername, Passwort (verschlüsselt) und dein Lernstand. Du kannst den Account jederzeit löschen.</p>');
+      +'<div class="row"><button class="btn primary" type="submit">Account anlegen</button></div><p class="small muted" style="margin:0">Gespeichert werden nur Benutzername, Passwort (verschlüsselt) und dein Lernstand mit Lernzeit. Du kannst den Account jederzeit löschen.</p>');
     kform(async()=>{
       const n=$("#kName").value.trim(), p=$("#kPw").value, t=$("#kTake"), take=t&&t.checked;
       const {recovery}=await kfn({action:"neu",name:n,pw:p,code:$("#kCode").value});
@@ -3949,7 +3961,7 @@ function viewMyKonto(app){
   ${g?`<div class="card kform" style="margin-top:14px"><p style="margin:0">Auf diesem Gerät liegt noch Fortschritt ohne Account (${g.words.length} Wörter, Elo ${Math.round((g.elo||{r:800}).r)}).</p><div class="row"><button class="btn" id="kMerge">In meinen Account übernehmen</button></div></div>`:""}
   <details class="card kdel" style="margin-top:14px"><summary>Account löschen</summary><form id="kForm" class="kform" style="margin-top:14px"><p style="margin:0">Dein Account und dein ganzer Fortschritt werden endgültig gelöscht. Gib zur Bestätigung dein Passwort ein.</p>${KPW()}<div class="row"><button class="btn danger" type="submit">Endgültig löschen</button></div><p class="kerr" id="kErr" role="alert" hidden></p></form></details>`;
   kstate();
-  $("#kOut").onclick=async()=>{ $("#kOut").disabled=true; if(SY.dirty||syncing){ await syncNow(); if(SY.dirty) await syncNow(); }
+  $("#kOut").onclick=async()=>{ $("#kOut").disabled=true; flushTime(); if(SY.dirty||syncing){ await syncNow(); if(SY.dirty) await syncNow(); }
     if(SY.dirty&&!confirm("Dein letzter Fortschritt konnte noch nicht gespeichert werden und geht beim Abmelden verloren. Trotzdem abmelden?")){ $("#kOut").disabled=false; return; }
     kleave(); };
   if(g) $("#kMerge").onclick=()=>{ mergeSave(S,withGame(g)); SY.take=true; save(); keepSY(); syncNow().then(()=>{ toast("Übernommen"); if(location.hash==="#/konto") viewMyKonto(app); }); };
@@ -3958,15 +3970,118 @@ function viewMyKonto(app){
 const kInvite = () => KDB.url&&!KU?`<a class="card linkcard kinv" href="#/konto">${ic("user")}<span><b>Fortschritt sichern</b><span class="small muted">Leg einen Account an und lern auf jedem Gerät weiter.</span></span></a>`:"";
 if(KU) try{ localStorage.setItem("impariamo_war_da","1"); }catch(e){}
 $("#accBtn").onclick=()=>{ location.hash="#/konto"; };
-document.addEventListener("visibilitychange",()=>{ if(!KU) return; if(document.hidden){ if(SY.dirty) syncNow(); } else syncNow(); });
+document.addEventListener("visibilitychange",()=>{ if(!KU) return; if(document.hidden){ flushTime(); if(SY.dirty) syncNow(); } else syncNow(); });
 window.addEventListener("online",()=>{ if(KU) syncNow(); });
 /* Anmelden oder Abmelden in einem anderen Tab gilt auch hier */
 window.addEventListener("storage",e=>{ if(e.key!==ACK||!KDB.url) return; const o=readLS(ACK); if((o&&o.id)!==(KU&&KU.id)) location.reload(); else if(o) KU=o; });
 
+/* ===================== Lernzeit und Adminbereich ===================== */
+/* Lernzeit: S.time = {Tag: {Gerät: Sekunden}}. Gezählt wird nur mit Account, bei sichtbarer App und wenn in den letzten
+   2 Minuten etwas passiert ist. Je Gerät getrennt, damit sich zwei Geräte beim Zusammenführen nicht überschreiben. */
+const TICK=15, IDLE=120000;
+let lastAct=Date.now(), pend=0;
+const devId = () => { let d=readLS("impariamo_geraet"); if(!d){ d=uid(); writeLS("impariamo_geraet",d); } return d; };
+function flushTime(){
+  if(!KU||!pend) return;
+  const day=today(), dev=devId(); S.time=S.time||{}; const o=S.time[day]=S.time[day]||{}; o[dev]=(o[dev]||0)+pend; pend=0; save();
+}
+["pointerdown","pointermove","keydown","scroll","touchstart"].forEach(t=>window.addEventListener(t,()=>{ lastAct=Date.now(); },{passive:true,capture:true}));
+setInterval(()=>{ if(!KU||document.hidden||Date.now()-lastAct>IDLE) return; pend+=TICK; if(pend>=60) flushTime(); },TICK*1000);
+
+/* Der Adminbereich zeigt nur an. Ob jemand Admin ist, prüft der Dienst bei jeder Abfrage; SY.admin steuert bloß das Menü. */
+let ADM=null;
+function adminPage(){
+  const g=AREA_BY.fortschritt.g, i=g.findIndex(x=>x[0]==="Verwaltung"), on=!!(KU&&SY.admin);
+  if(on&&i<0) g.push(["Verwaltung",[["admin","Adminbereich","Fortschritt und Lernzeit aller Mitschüler","table",()=>""]]]);
+  if(!on&&i>=0) g.splice(i,1);
+}
+PAGE.admin={a:AREA_BY.fortschritt,t:"Adminbereich"};
+SUBPAGE.admin=id=>["admin",((ADM&&ADM.users.find(u=>u.id===id))||{}).name];
+async function checkAdmin(){
+  if(!KU) return;
+  try{ const r=await kfetch(`/rest/v1/admins?select=user_id&user_id=eq.${KU.id}`,{token:await ktoken()}); if(!r.ok) return;
+    const on=r.d.length>0; if(on!==!!SY.admin){ SY.admin=on; keepSY(); adminPage(); buildNav(); if(["fortschritt","admin"].includes(location.hash.slice(2))) route(); } }catch(e){ if(!e.c) console.error(e); }
+}
+const dayStr = d => d.toLocaleDateString("sv-SE");
+const lastDays = n => [...Array(n)].map((_,i)=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-(n-1-i)); return dayStr(d); });
+const dur = s => { const m=Math.round(s/60); return s>0&&m<1?"unter 1 min":m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:""}`; };
+const sumT = (t,days) => (days||Object.keys(t)).reduce((a,d)=>a+(t[d]||0),0);
+const shortDay = d => `${+d.slice(8)}.${+d.slice(5,7)}.`;
+function ago(iso){ if(!iso) return "noch nie"; const d=new Date(iso), n=Math.round((new Date(dayStr(new Date())+"T12:00")-new Date(dayStr(d)+"T12:00"))/864e5);
+  const h=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); return n<=0?`heute, ${h}`:n===1?`gestern, ${h}`:n<7?`vor ${n} Tagen`:d.toLocaleDateString("de-DE"); }
+/* Balken je Tag. rows: [[Tag, Sekunden]] */
+function timeBars(rows,label){
+  const max=Math.max(...rows.map(r=>r[1])); if(!max) return `<p class="muted">In diesem Zeitraum wurde noch keine Lernzeit gemessen.</p>`;
+  const top=[300,900,1800,3600,7200,14400,28800,57600].find(s=>s>=max)||Math.ceil(max/36000)*36000, step=rows.length>16?5:3;
+  return `<div class="adbars" role="img" aria-label="${esc(label)}"><div class="ax"><span>${dur(top)}</span><span>${dur(top/2)}</span><span>0</span></div><div class="pl">${rows.map(([d,v],i)=>`<div class="c" tabindex="0" data-t="${shortDay(d)} · ${v?dur(v):"nicht gelernt"}"><i style="height:${v?Math.max(2,v/top*100):0}%"></i>${(rows.length-1-i)%step?"":`<span>${shortDay(d)}</span>`}</div>`).join("")}</div></div>`;
+}
+/* Rechnet mit dem Stand eines Mitschülers, ohne den eigenen zu verändern (units, eloChart und Co. lesen S). */
+function withSave(v,fn){
+  const own=S;
+  try{ S=withGame({words:v.words.known.map(it=>({it,box:5})),tests:v.tests,grammar:v.grammar,done:v.done,exams:v.exams,pics:v.pics,lv:v.lv,elo:{...newElo(),...v.elo}}); return fn(); } finally{ S=own; }
+}
+const rankOf = v => RANKS[Math.max(0,Math.min(RANKS.length-1,Math.round(v.elo.rank)))];
+let adSort=["name",1];
+const AD_COLS=[["name","Name",u=>u.name.toLowerCase(),u=>`<a href="#/admin/${u.id}"><b>${esc(u.name)}</b></a>${u.admin?' <span class="boxpill">Admin</span>':""}`],
+  ["seen","Zuletzt aktiv",u=>u.seen||"",u=>ago(u.seen)],
+  ["week","Lernzeit 7 Tage",u=>u.save?sumT(u.save.time,lastDays(7)):-1,u=>u.save?dur(sumT(u.save.time,lastDays(7))):"–"],
+  ["all","Gesamt",u=>u.save?sumT(u.save.time):-1,u=>u.save?dur(sumT(u.save.time)):"–"],
+  ["elo","Elo",u=>u.save?u.save.elo.r:-1,u=>u.save?`<b>${Math.round(u.save.elo.r)}</b> <span class="muted small">${rankOf(u.save)[1]}</span>`:"–"],
+  ["words","Gelernte Wörter",u=>u.save?u.save.words.known.length:-1,u=>u.save?`${u.save.words.known.length} von ${u.save.words.n}`:"–"],
+  ["tests","Tests",u=>u.save?u.save.tests.length:-1,u=>u.save?u.save.tests.length:"–"]];
+function adTable(){
+  const [k,dir]=adSort, f=AD_COLS.find(c=>c[0]===k)[2], xs=[...ADM.users].sort((a,b)=>{ const x=f(a),y=f(b); return (x<y?-1:x>y?1:0)*dir; });
+  $("#adTab").innerHTML=`<table><thead><tr>${AD_COLS.map(c=>`<th aria-sort="${c[0]===k?(dir>0?"ascending":"descending"):"none"}"><button data-k="${c[0]}">${c[1]} <span aria-hidden="true">${c[0]===k?(dir>0?"↑":"↓"):""}</span></button></th>`).join("")}</tr></thead><tbody>${xs.map(u=>`<tr>${AD_COLS.map(c=>`<td>${c[3](u)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("#adTab").querySelectorAll("button").forEach(b=>b.onclick=()=>{ const n=b.dataset.k; adSort=adSort[0]===n?[n,-adSort[1]]:[n,n==="name"?1:-1]; adTable(); $(`#adTab [data-k=${n}]`).focus(); });
+}
+const adStat = (n,l) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+async function loadAdmin(){ ADM={at:Date.now(),users:(await kfn({action:"admin"},await ktoken())).users}; }
+async function viewAdmin(app,id){
+  if(!KU){ app.innerHTML=`<h1>Adminbereich</h1><div class="card"><p>Melde dich zuerst mit deinem Account an. Danach kommst du über denselben Link hierher zurück.</p><div class="row"><a class="btn primary" href="#/konto">Anmelden oder Account anlegen</a></div></div>`; return; }
+  if(!SY.admin) return viewAdminCode(app);
+  const here=location.hash;
+  if(!ADM||(!id&&Date.now()-ADM.at>60000)){
+    app.innerHTML=`<h1>Adminbereich</h1><p class="muted" role="status">Daten werden geladen …</p>`;
+    try{ flushTime(); if(SY.dirty) await syncNow(); await loadAdmin(); }
+    catch(e){ if(!e.c) console.error(e); if(location.hash!==here) return;
+      if(e.c==="admin"){ SY.admin=false; keepSY(); adminPage(); buildNav(); return viewAdminCode(app); }
+      app.innerHTML=`<h1>Adminbereich</h1><div class="card"><p class="kerr">${esc(e.c?e.message:KERR.server)}</p><div class="row"><button class="btn primary" id="adRe">Noch einmal versuchen</button></div></div>`; $("#adRe").onclick=()=>viewAdmin(app,id); return; }
+    if(location.hash!==here) return; drawCrumbs(here.slice(2));
+  }
+  if(id) return viewStudent(app,ADM.users.find(u=>u.id===id));
+  const us=ADM.users, sv=us.filter(u=>u.save), d14=lastDays(14), d7=d14.slice(7), t=d14[13];
+  app.innerHTML=`<h1>Adminbereich</h1><p class="muted">Stand ${new Date(ADM.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr. <button class="link" id="adRe">Aktualisieren</button></p>
+  <div class="grid g4" style="margin:18px 0">${adStat(us.length,us.length===1?"Account":"Accounts")}${adStat(us.filter(u=>u.seen&&dayStr(new Date(u.seen))===t).length,"heute aktiv")}${adStat(dur(sv.reduce((a,u)=>a+sumT(u.save.time,d7),0)),"Lernzeit in 7 Tagen, alle zusammen")}${adStat(sv.length?Math.round(sv.reduce((a,u)=>a+u.save.elo.r,0)/sv.length):"–","Elo im Durchschnitt")}</div>
+  <div class="card"><h3 style="margin-top:0">Lernzeit aller zusammen, letzte 14 Tage</h3>${timeBars(d14.map(d=>[d,sv.reduce((a,u)=>a+(u.save.time[d]||0),0)]),"Lernzeit aller zusammen je Tag")}</div>
+  <h2>Alle Accounts</h2><p class="muted small">Klick auf einen Namen für alle Einzelheiten, auf eine Spalte zum Sortieren.</p><div class="tbl-wrap adtab" id="adTab"></div>
+  <p class="small muted">Lernzeit zählt, solange die App sichtbar ist und in den letzten 2 Minuten etwas getan wurde. Sie wird erst seit dem 26.12.2026 gemessen. Wer ohne Account lernt, taucht hier nicht auf.</p>`;
+  $("#adRe").onclick=()=>{ ADM=null; viewAdmin(app); }; adTable();
+}
+function viewStudent(app,u){
+  if(!u){ app.innerHTML=`<h1>Nicht gefunden</h1><p><a href="#/admin">Zurück zur Übersicht</a></p>`; return; }
+  const v=u.save, day=x=>new Date(x).toLocaleDateString("de-DE"), head=`<h1>${esc(u.name)}</h1><p class="muted">Account seit ${day(u.created)} · zuletzt aktiv: ${ago(u.seen)}</p>`;
+  if(!v){ app.innerHTML=head+`<div class="card"><p>Von diesem Account ist noch kein Lernstand gespeichert.</p></div>`; return; }
+  const rk=rankOf(v), W=v.words, max=Math.max(1,...W.box), n=W.right+W.wrong, d30=lastDays(30), days=Object.keys(v.time).filter(d=>v.time[d]>0);
+  withSave(v,()=>{ app.innerHTML=head+`<div class="grid g4" style="margin:18px 0">${adStat(dur(sumT(v.time)),`Lernzeit gesamt, an ${days.length} ${days.length===1?"Tag":"Tagen"}`)}${adStat(Math.round(v.elo.r),`Elo · ${rk[1]} (Bestwert ${Math.round(v.elo.peak)})`)}${adStat(W.known.length,`von ${W.n} Wörtern gut gelernt`)}${adStat(n?Math.round(W.right/n*100)+" %":"–",n?`der Wörter richtig beantwortet (${n} Antworten)`:"noch keine Wörter abgefragt")}</div>
+  <div class="card"><h3 style="margin-top:0">Lernzeit, letzte 30 Tage</h3>${timeBars(d30.map(d=>[d,v.time[d]||0]),"Lernzeit von "+u.name+" je Tag")}</div>
+  <h2>Niveaus</h2><p class="muted small">Gewähltes Niveau: ${esc(S.lv)} · Einstufungstest: ${v.place?esc(v.place):"noch nicht gemacht"}</p><div class="lvgrid">${LEVELS.map(l=>{ const p=lvPct(l), x=v.exams[l]; return `<div class="card lvcard" data-l="${l}"><b>${l}</b><div class="progress"><div style="width:${p}%"></div></div><div class="small muted">${p} % geschafft${x!==undefined?`<br>Abschlusstest: ${Math.round(x)} %`:""}</div></div>`; }).join("")}</div>
+  <div class="card" style="margin-top:18px"><h3 style="margin-top:0">Elo-Verlauf (${v.elo.n} Aufgaben)</h3>${eloChart()}</div>
+  <div class="grid g2 adgrid"><div class="card"><h3 style="margin-top:0">Wörter in den Lernfächern</h3><div class="bars">${W.box.map((c,i)=>`<div class="bar"><span>${c}</span><div style="height:${c/max*85}%"></div><span>Fach ${i+1}</span></div>`).join("")}</div></div>
+  <div class="card"><h3 style="margin-top:0">Schwierige Wörter</h3>${W.hard.length?`<table><tr><th>Wort</th><th>richtig</th><th>falsch</th></tr>${W.hard.map(w=>`<tr><td><b>${esc(w.it)}</b><br><span class="small muted">${esc(w.de)}</span></td><td>${w.right}</td><td>${w.wrong}</td></tr>`).join("")}</table>`:'<p class="muted">Noch keine falschen Antworten.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">Letzte Tests (${v.tests.length})</h3>${v.tests.length?`<table>${v.tests.slice(-10).reverse().map(t=>`<tr><td>${day(t.date)}</td><td>${esc(t.dir)}</td><td><b>${t.score}/${t.total}</b></td></tr>`).join("")}</table>`:'<p class="muted">Noch keine Tests gemacht.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">Letzte Aufgaben</h3>${v.elo.log.length?`<table>${v.elo.log.map(l=>`<tr><td>${day(l.t)}</td><td>${esc(l.label)}</td><td><b>${diffTxt(l.d)}</b></td></tr>`).join("")}</table>`:'<p class="muted">Noch keine gewerteten Aufgaben.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">Spiele und Reise</h3><table><tr><td>Stempel der Italienreise</td><td><b>${v.stamps} von ${REG.length}</b></td></tr><tr><td>Turm der Wörter, Läufe</td><td><b>${v.tower.runs||0}</b></td></tr><tr><td>davon gewonnen</td><td><b>${v.tower.wins||0}</b></td></tr></table></div></div>`; bindEloChart(); });
+}
+function viewAdminCode(app){
+  app.innerHTML=`<h1>Adminbereich</h1><p class="muted">Mit dem Admin-Code machst du „${esc(KU.name)}“ zum Admin. Der Code funktioniert nur einmal.</p><form class="card kform" id="kForm">${kfield("kAdm","Admin-Code",'autocomplete="off"')}<div class="row"><button class="btn primary" type="submit">Freischalten</button></div><p class="kerr" id="kErr" role="alert" hidden></p></form>`;
+  kform(async()=>{ await kfn({action:"admin_werden",code:$("#kAdm").value},await ktoken()); SY.admin=true; keepSY(); adminPage(); route(); });
+}
+adminPage();
+
 migrateVerbs();
 watch();
 route();
-kstate(); if(KU) syncNow(true);
+kstate(); if(KU) syncNow(true).then(checkAdmin);
 </script>
 </body>
 </html>
