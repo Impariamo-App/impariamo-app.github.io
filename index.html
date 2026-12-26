@@ -557,6 +557,30 @@ button.link{background:none;border:0;padding:0;font:inherit;color:var(--pri-t);t
 .adbars .c:nth-child(-n+3)::after{left:0!important;transform:none!important}.adbars .c:nth-last-child(-n+3)::after{left:auto!important;right:0;transform:none!important}
 .adtab{overflow-x:auto}.adtab table{width:100%}.adtab td,.adtab th{white-space:nowrap}.adtab th button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}
 .adtab a{color:var(--pri-t)}.grid.adgrid{display:block;columns:2 340px;column-gap:14px;margin-top:14px}.adgrid .card{break-inside:avoid;margin:0 0 14px}
+/* Willkommen beim ersten Öffnen */
+.wk{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:30px;width:min(820px,calc(100vw - 24px));height:min(640px,calc(100dvh - 24px));max-width:none;max-height:none;overflow:hidden;box-shadow:0 30px 80px -20px rgba(13,18,56,.55)}
+.wk[open]{display:flex;flex-direction:column;animation:wkin .4s var(--ease)}.wk::backdrop{background:rgba(13,18,44,.6)}
+@keyframes wkin{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.wk-b{flex:1;min-height:0;overflow:auto;padding:32px 36px 20px}.wk-b h2{margin:0 0 .3em;font-size:clamp(1.55rem,1.2rem + 1.4vw,2.1rem);font-weight:800;line-height:1.1;outline:none}.wk-b>p{margin:0 0 20px;color:var(--muted);max-width:60ch}
+.wk-b.hi{padding:0;display:flex;flex-direction:column}.wk-sky{flex:1;min-height:170px;position:relative;display:grid;place-items:center;background:linear-gradient(180deg,#b9dcff,#eaf6ff);overflow:hidden}
+.wk-sky[data-p=alba]{background:linear-gradient(180deg,#a9bdf0,#ffdcc0)}.wk-sky[data-p=tramonto]{background:linear-gradient(180deg,#3f3178,#b8586f)}.wk-sky[data-p=notte]{background:linear-gradient(180deg,#0d1238,#2f3c86)}
+.wk-sky img{position:absolute;inset:14px 0;width:100%;height:calc(100% - 28px);object-fit:contain;animation:float 7s ease-in-out infinite}
+.wk-hi{padding:26px 36px 8px}.wk-hi h2{font-size:clamp(2rem,1.5rem + 2vw,2.8rem)}.wk-hi p{margin:0;font-size:1.08rem;max-width:58ch}
+.wk-f{display:flex;align-items:center;gap:12px;padding:16px 36px 24px}.wk-f .dots{display:flex;gap:7px;margin-right:auto}.wk-f .dots i{width:9px;height:9px;border-radius:9px;background:var(--track);transition:width .25s var(--ease),background .25s}.wk-f .dots i.on{width:26px;background:var(--pri)}
+.wk-lay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.wk-map{position:relative;display:grid;grid-template:44px 1fr/30% 1fr;height:300px;border:1px solid var(--line);border-radius:20px;background:var(--bg);overflow:hidden}
+.wk-map .m{grid-row:1/3;background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:13px}.wk-map .m span{display:flex;align-items:center;gap:8px;color:var(--c)}.wk-map .m span::after{content:"";height:7px;flex:1;border-radius:7px;background:var(--track)}[data-theme=dark] .wk-map .m span{color:color-mix(in srgb,var(--c) 52%,#fff)}
+.wk-map .h{display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:0 12px;color:var(--pri-t)}.wk-map .h .cr{margin-right:auto;display:flex;align-items:center;gap:5px;color:var(--muted)}.wk-map .h .cr u{width:34px;height:7px;border-radius:7px;background:var(--track)}.wk-map .h .bg{display:none;color:var(--ink)}
+.wk-map .s{padding:6px 12px 12px;display:flex;flex-direction:column;gap:10px}.wk-map .s .he{flex:1.3;border-radius:14px;background:linear-gradient(180deg,#b9dcff,#eaf6ff);display:flex;align-items:flex-end;padding:12px}.wk-map .s .he span{background:#1c62f2;color:#fff;font-size:.78rem;font-weight:600;border-radius:9px;padding:5px 11px}.wk-map .s .ro{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wk-map .s .ro i{border-radius:11px;background:var(--card);border:1px solid var(--line)}
+.wk-n{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--sun);color:#4a3500;font:800 .85rem/1 var(--disp);flex:none}.wk-map .wk-n{position:absolute;box-shadow:0 0 0 3px var(--card)}
+.wk-map .n1{left:calc(30% - 13px);top:58%}.wk-map .n2{left:63%;top:44%}.wk-map .n3{left:calc(30% + 74px);top:9px}.wk-map .n4{right:9px;top:46px}
+.wk-l{list-style:none;margin:0;padding:0;display:grid;gap:15px}.wk-l li{display:flex;gap:12px;align-items:flex-start}.wk-l b,.wk-ar b{display:block;line-height:1.3}.wk-l span span{color:var(--muted);font-size:.95rem;line-height:1.45;display:block}
+.wk-ar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}.wk-ar>div{display:flex;gap:13px}.wk-ar .aic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;font-size:1.2rem;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card))}[data-theme=dark] .wk-ar .aic{color:color-mix(in srgb,var(--c) 52%,#fff);background:color-mix(in srgb,var(--c) 34%,var(--card))}.wk-ar p{margin:2px 0 0;font-size:.95rem;line-height:1.42;color:var(--muted)}
+.wk-go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}.wk-go .btn{justify-content:flex-start;text-align:left;padding:15px 18px;gap:13px}.wk-go .btn .i{font-size:1.35rem}.wk-go .btn span span{display:block;font-weight:500;font-size:.9rem;opacity:.85;line-height:1.35}
+.wk-ar .pg{color:var(--ink);font-weight:500}.wk-l a{color:var(--pri-t)}.wk-f .btn{white-space:nowrap}.wk-l .i{font-size:1.3rem;color:var(--pri-t);margin-top:2px}
+@media(max-width:1139px){.wk-map{grid-template-columns:0 1fr}.wk-map .m{display:none}.wk-map .h,.wk-map .s{grid-column:1/3}.wk-map .h .bg{display:block}.wk-map .h .cr{margin-left:30px}.wk-map .n1{left:32px;top:9px}.wk-map .n3{left:140px}.wk-map .n2{left:128px;top:auto;bottom:40%}}
+@media(max-width:700px){.wk{height:calc(100dvh - 24px);border-radius:26px}.wk-b{padding:24px 20px 12px}.wk-hi{padding:22px 20px 8px}.wk-f{padding:12px 20px 18px;gap:9px}.wk-f .btn{padding:10px 14px}.wk-f .dots{gap:5px}.wk-lay,.wk-ar,.wk-go{grid-template-columns:minmax(0,1fr)}.wk-lay{gap:20px}.wk-ar{gap:16px}.wk-map{height:190px}.wk-go{gap:10px;margin-top:22px}}
+@media(max-width:350px){.wk-f .dots i{display:none}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 </style>
 </head>
@@ -1356,7 +1380,7 @@ function buildNav(){
   const sub=a=>(a.id==="lernweg"?LEVELS.map(l=>["n/"+l,LV_INFO[l][0],l]):[]).concat(a.g.flatMap(g=>g[1])).map(x=>{ const lv=a.id==="lernweg"&&x[0].startsWith("n/"), on=at.includes(x[0]); return `<a href="#/${x[0]}" ${lv?`data-l="${x[2]}"`:""} class="${on?"active":""}" ${on?'aria-current="page"':""}>${lv?`<span class="lvb">${x[2]}</span> `:""}${x[1]}${lv?`<span class="done">${S.exams[x[2]]>=80?ic("cap"):lvPct(x[2])+" %"}</span>`:x[5]?'<span class="new">Neu</span>':""}</a>`; }).join("");
   const h = `<div class="drawer-top"><a class="brand" href="#/start" style="padding:0;background:none;color:inherit"><span class="flag"><i></i><i></i><i></i></span>Impariamo!</a><button class="close" id="closeNav" aria-label="Menü schließen">×</button></div>
   <a href="#/start" class="main ${w?"":"active"}" style="--c:#1c62f2" ${w?"":'aria-current="page"'}>${ic("home")} Start</a><div class="gap"></div>
-  ${AREAS.map(a=>{ const open=w&&w.a===a, on=r===a.id; return `${a.id==="fortschritt"?'<div class="gap"></div>':""}<a href="#/${a.id}" class="main ${on?"active":open?"open":""}" style="--c:${a.c}" ${on?'aria-current="page"':""}>${ic(a.ic)} ${a.t}</a>${open?`<div class="sub" style="--c:${a.c}">${sub(a)}</div>`:""}`; }).join("")}`;
+  ${AREAS.map(a=>{ const open=w&&w.a===a, on=r===a.id; return `${a.id==="fortschritt"?'<div class="gap"></div>':""}<a href="#/${a.id}" class="main ${on?"active":open?"open":""}" style="--c:${a.c}" ${on?'aria-current="page"':""}>${ic(a.ic)} ${a.t}</a>${open?`<div class="sub" style="--c:${a.c}">${sub(a)}</div>`:""}`; }).join("")}<a href="#/willkommen" class="main" style="--c:#4b5a94">${ic("bulb")} So funktioniert’s</a>`;
   $("#drawer").innerHTML = h;
   $("#closeNav").onclick = closeNav;
 }
@@ -1412,6 +1436,7 @@ function route(){
   else if(r.startsWith("x/")) viewExam(app, r.slice(2));
   else viewStart(app);
   enter(app); buildNav(); updateHdr(); window.scrollTo(0,0);
+  if(r==="willkommen") welcome(); else if(WK) WK.close();
 }
 window.addEventListener("hashchange", route);
 
@@ -4078,9 +4103,40 @@ function viewAdminCode(app){
 }
 adminPage();
 
+/* ===================== Willkommen beim ersten Öffnen ===================== */
+/* Erscheint einmal je Gerät, wenn noch nichts gelernt wurde und niemand angemeldet ist.
+   Erneut über „So funktioniert’s“ im Menü (#/willkommen). Die Bereiche kommen aus AREAS, neue Seiten stehen also von selbst hier. */
+const WSEEN = "impariamo_willkommen";
+let WK=null;
+const wkPages = a => a.g.flatMap(g=>g[1]).map(x=>x[1]).join(", ");
+const wkRow = (i,t,d) => `<li>${i}<span><b>${t}</b><span>${d}</span></span></li>`;
+const wkNo = n => `<i class="wk-n" style="font-style:normal">${n}</i>`;
+const WSTEPS = [
+  ()=>`<div class="wk-sky" data-p="${heroNow().p}"><img src="${ISOLA[heroNow().p]}" alt=""></div><div class="wk-hi"><h2 tabindex="-1">Benvenuti bei Impariamo!</h2><p>Hier lernst du Italienisch, von den ersten Wörtern bis fast auf Muttersprachniveau. In einer Minute weißt du, wo du was findest.</p></div>`,
+  ()=>`<h2 tabindex="-1">So ist die Seite aufgebaut</h2><p>Diese vier Stellen reichen, um dich überall zurechtzufinden.</p><div class="wk-lay"><div class="wk-map" aria-hidden="true"><div class="m">${AREAS.map(a=>`<span style="--c:${a.c}">${ic(a.ic)}</span>`).join("")}</div><div class="h"><span class="bg">☰</span><span class="cr">${ic("home")}<u></u></span>${ic("moon")}${ic("vol")}${ic("user")}</div><div class="s"><div class="he"><span>Weiterlernen</span></div><div class="ro"><i></i><i></i><i></i></div></div>${[1,2,3,4].map(n=>wkNo(n).replace("wk-n","wk-n n"+n)).join("")}</div>
+   <ul class="wk-l">${wkRow(wkNo(1),"Menü","Hier wechselst du zwischen den sechs Bereichen. Auf kleinen Bildschirmen öffnest du es mit ☰.")}${wkRow(wkNo(2),"Weiterlernen","Der blaue Knopf auf der Startseite bringt dich immer zum nächsten Schritt.")}${wkRow(wkNo(3),"Wegweiser","Zeigt auf jeder Unterseite, wo du bist. Mit dem Haus kommst du zurück zum Start.")}${wkRow(wkNo(4),"Einstellungen","Dunkles Design, Soundeffekte und dein Account.")}</ul></div>`,
+  ()=>`<h2 tabindex="-1">Das kannst du hier machen</h2><p>Alles ist in sechs Bereiche sortiert.</p><div class="wk-ar">${AREAS.map(a=>`<div style="--c:${a.c}"><span class="aic">${ic(a.ic)}</span><div><b>${esc(a.t)}</b><p>${esc(a.d)}</p>${["lernweg","praxis","fortschritt"].includes(a.id)?"":`<p class="pg">${esc(wkPages(a))}</p>`}</div></div>`).join("")}</div>`,
+  ()=>`<h2 tabindex="-1">So kommst du voran</h2><p>Drei Dinge, die gut zu wissen sind.</p><ul class="wk-l">${wkRow(ic("cards"),"Fällige Wörter","Karteikarten zeigen dir Wörter immer dann wieder, wenn eine Wiederholung ansteht. „Fällig“ heißt: heute dran.")}${wkRow(ic("medal"),"Elo-Punkte","Richtige Antworten bringen Punkte und neue Ränge, Fehler kosten welche.")}${KU||!KDB.url?wkRow(ic("user"),"Dein Fortschritt",KU?"Er wird in deinem Account gespeichert.":"Er bleibt auf diesem Gerät gespeichert."):wkRow(ic("user"),"Dein Fortschritt",'Ohne Account bleibt er nur auf diesem Gerät. Mit Account lernst du überall weiter. <a href="#/konto/neu">Account anlegen</a> oder <a href="#/konto/login">anmelden</a>')}</ul>
+   <div class="wk-go"><a class="btn primary" href="#/tests">${ic("cap")}<span>Einstufungstest<span>Du kannst schon etwas Italienisch</span></span></a><a class="btn" href="#/n/A1">${ic("play")}<span>Bei A1 anfangen<span>Du startest ganz von vorn</span></span></a></div>`];
+function welcome(){
+  if(WK) return;
+  const d=WK=document.createElement("dialog"); let n=0; d.className="wk"; d.setAttribute("aria-label","Willkommen bei Impariamo");
+  const end=()=>{ writeLS(WSEEN,1); d.close(); };
+  const draw=()=>{
+    const last=n===WSTEPS.length-1;
+    d.innerHTML=`<div class="wk-b ${n?"":"hi"}">${WSTEPS[n]()}</div><div class="wk-f"><span class="dots" role="img" aria-label="Schritt ${n+1} von ${WSTEPS.length}">${WSTEPS.map((_,i)=>`<i class="${i===n?"on":""}"></i>`).join("")}</span>${n?'<button class="btn" data-w="-1">Zurück</button>':'<button class="btn" data-w="x">Überspringen</button>'}<button class="btn ${last?"":"primary"}" data-w="${last?"x":1}">${last?"Fertig":"Weiter"}</button></div>`;
+    d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ if(b.dataset.w==="x") return end(); n+=+b.dataset.w; draw(); });
+    d.querySelectorAll("a").forEach(a=>a.onclick=end);
+    d.querySelector("h2").focus();
+  };
+  d.onclose=()=>{ d.remove(); WK=null; writeLS(WSEEN,1); document.documentElement.style.overflow=""; if(location.hash==="#/willkommen") history.replaceState(null,"","#/start"); };
+  document.body.append(d); document.documentElement.style.overflow="hidden"; d.showModal(); draw();
+}
+const firstVisit = () => !KU&&!readLS(WSEEN)&&!guestSave()&&!/^#\/(konto|admin)/.test(location.hash);
+
 migrateVerbs();
 watch();
-route();
+route(); if(firstVisit()) welcome();
 kstate(); if(KU) syncNow(true).then(checkAdmin);
 </script>
 </body>
