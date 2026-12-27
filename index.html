@@ -1474,7 +1474,7 @@ function viewStart(app){
   app.innerHTML=startLevels().replace("</section>","</section>"+kInvite())+`<h2 class="h2l">Heute <a href="#/fortschritt">Dein Fortschritt →</a></h2><div class="grid g2">${wod?`<div class="card"><div class="muted small">Parola del giorno</div>
       <div class="score" style="font-size:2.1rem;margin:6px 0">${esc(wod.it)} <button class="icon-btn" id="wodSpeak" title="Anhören">🔊</button></div>
       <div>${esc(wod.de)}</div>${wod.ex?`<div class="muted small" style="margin-top:6px"><i>${esc(wod.ex)}</i></div>`:""}</div>`:""}
-  <a class="card linkcard" href="#/elo"><div class="muted small">Dein Rang</div><div class="elo-big">${RANKS[S.elo.rank][2]} ${RANKS[S.elo.rank][1]} · ${elo()}</div>${rankBar()}</a></div>`;
+  <a class="card linkcard" href="#/elo"><div class="muted small">Dein Rang</div><div class="elo-big">${RANKS[S.elo.rank][2]} ${RANKS[S.elo.rank][1]} · ${elo()}</div>${rankBar()}</a></div>${guestNote()?`<p class="small muted" style="margin:22px 0 0">${guestNote()}</p>`:""}`;
   const hero=$(".hero"); hero.onpointermove=e=>{ const b=hero.getBoundingClientRect(); hero.style.setProperty("--mx",((e.clientX-b.left)/b.width-.5)*2); hero.style.setProperty("--my",((e.clientY-b.top)/b.height-.5)*2); };
   if(wod) $("#wodSpeak").onclick=()=>speak(wod.it);
 }
@@ -4069,6 +4069,22 @@ function flushTime(){
 ["pointerdown","pointermove","keydown","scroll","touchstart"].forEach(t=>window.addEventListener(t,()=>{ lastAct=Date.now(); },{passive:true,capture:true}));
 setInterval(()=>{ if(!KU||document.hidden||Date.now()-lastAct>IDLE) return; pend+=TICK; if(pend>=60) flushTime(); },TICK*1000);
 
+/* Ohne Account: anonyme Zählung, nur auf der Website. Der Dienst führt bloß Tagessummen (Geräte, Sekunden), es geht keine Kennung mit.
+   Ob dieses Gerät heute schon gezählt ist, merkt es sich selbst. Tageswechsel wie beim Dienst nach deutscher Zeit. */
+const COUNTS=!!KDB.url&&location.hostname==="impariamo-app.github.io", GDAY="impariamo_gezaehlt";
+let gpend=0, gday="", gbusy=false;
+async function flushGuest(){
+  if(KU||!COUNTS||!gpend||gbusy) return;
+  const day=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Berlin"}), old=gday, neu=gday!==day&&readLS(GDAY)!==day, sek=Math.min(gpend,3600);
+  gbusy=true; gpend-=sek; gday=day; if(neu) writeLS(GDAY,day);
+  try{ const r=await fetch(KDB.url+"/rest/v1/rpc/besuch",{method:"POST",keepalive:true,headers:{apikey:KDB.key,"Content-Type":"application/json"},body:JSON.stringify({neu,sek})}); if(!r.ok) throw r.status; }
+  catch(e){ gpend+=sek; if(neu){ gday=old; writeLS(GDAY,null); } } finally{ gbusy=false; }
+}
+setInterval(()=>{ if(KU||!COUNTS||document.hidden||Date.now()-lastAct>IDLE||/^#\/(konto|admin)/.test(location.hash)) return; gpend+=TICK; if(gpend%60===0) flushGuest(); },TICK*1000);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) flushGuest(); });
+window.addEventListener("pagehide",flushGuest);
+const guestNote = () => COUNTS&&!KU?"Ohne Account wird nur anonym gezählt, wie viele Geräte pro Tag hier lernen und wie lange. Wer du bist, wird dabei nicht gespeichert.":"";
+
 /* Der Adminbereich zeigt nur an. Ob jemand Admin ist, prüft der Dienst bei jeder Abfrage; SY.admin steuert bloß das Menü. */
 let ADM=null;
 function adminPage(){
@@ -4091,10 +4107,11 @@ const shortDay = d => `${+d.slice(8)}.${+d.slice(5,7)}.`;
 function ago(iso){ if(!iso) return "noch nie"; const d=new Date(iso), n=Math.round((new Date(dayStr(new Date())+"T12:00")-new Date(dayStr(d)+"T12:00"))/864e5);
   const h=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); return n<=0?`heute, ${h}`:n===1?`gestern, ${h}`:n<7?`vor ${n} Tagen`:d.toLocaleDateString("de-DE"); }
 /* Balken je Tag. rows: [[Tag, Sekunden]] */
-function timeBars(rows,label){
-  const max=Math.max(...rows.map(r=>r[1])); if(!max) return `<p class="muted">In diesem Zeitraum wurde noch keine Lernzeit gemessen.</p>`;
-  const top=[300,900,1800,3600,7200,14400,28800,57600].find(s=>s>=max)||Math.ceil(max/36000)*36000, step=rows.length>16?5:3;
-  return `<div class="adbars" role="img" aria-label="${esc(label)}"><div class="ax"><span>${dur(top)}</span><span>${dur(top/2)}</span><span>0</span></div><div class="pl">${rows.map(([d,v],i)=>`<div class="c" tabindex="0" data-t="${shortDay(d)} · ${v?dur(v):"nicht gelernt"}"><i style="height:${v?Math.max(2,v/top*100):0}%"></i>${(rows.length-1-i)%step?"":`<span>${shortDay(d)}</span>`}</div>`).join("")}</div></div>`;
+function timeBars(rows,label,geraete){
+  const max=Math.max(...rows.map(r=>r[1])); if(!max) return `<p class="muted">${geraete?"In diesem Zeitraum war noch niemand ohne Account da.":"In diesem Zeitraum wurde noch keine Lernzeit gemessen."}</p>`;
+  const f=geraete?n=>n:dur, f1=geraete?n=>n===1?"1 Gerät":`${n} Geräte`:dur, none=geraete?"kein Gerät":"nicht gelernt";
+  const top=(geraete?[4,10,20,50,100,200,500,1000]:[300,900,1800,3600,7200,14400,28800,57600]).find(s=>s>=max)||Math.ceil(max/36000)*36000, step=rows.length>16?5:3;
+  return `<div class="adbars" role="img" aria-label="${esc(label)}"><div class="ax"><span>${f(top)}</span><span>${f(top/2)}</span><span>0</span></div><div class="pl">${rows.map(([d,v],i)=>`<div class="c" tabindex="0" data-t="${shortDay(d)} · ${v?f1(v):none}"><i style="height:${v?Math.max(2,v/top*100):0}%"></i>${(rows.length-1-i)%step?"":`<span>${shortDay(d)}</span>`}</div>`).join("")}</div></div>`;
 }
 /* Rechnet mit dem Stand eines Mitschülers, ohne den eigenen zu verändern (units, eloChart und Co. lesen S). */
 function withSave(v,fn){
@@ -4116,7 +4133,17 @@ function adTable(){
   $("#adTab").querySelectorAll("button").forEach(b=>b.onclick=()=>{ const n=b.dataset.k; adSort=adSort[0]===n?[n,-adSort[1]]:[n,n==="name"?1:-1]; adTable(); $(`#adTab [data-k=${n}]`).focus(); });
 }
 const adStat = (n,l) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div></div>`;
-async function loadAdmin(){ ADM={at:Date.now(),users:(await kfn({action:"admin"},await ktoken())).users}; }
+async function loadAdmin(){
+  const token=await ktoken(), [a,g]=await Promise.all([kfn({action:"admin"},token),kfetch(`/rest/v1/besuche?select=tag,geraete,sekunden&tag=gte.${lastDays(14)[0]}`,{token}).catch(()=>({ok:false}))]);
+  ADM={at:Date.now(),users:a.users,guests:g.ok?Object.fromEntries(g.d.map(r=>[r.tag,r])):null};
+}
+/* Besuche ohne Account, nur Tagessummen */
+function guestStats(d14){
+  const G=ADM.guests, v=(d,k)=>(G[d]||{})[k]||0, n=v(d14[13],"geraete");
+  return `<h2>Ohne Account</h2>`+(!G?`<p class="muted">Die Zahlen lassen sich gerade nicht laden.</p>`:`<div class="grid g2" style="margin:14px 0">${adStat(n,n===1?"Gerät heute":"Geräte heute")}${adStat(dur(d14.slice(7).reduce((a,d)=>a+v(d,"sekunden"),0)),"Lernzeit in 7 Tagen, alle zusammen")}</div>
+  <div class="grid g2"><div class="card"><h3 style="margin-top:0">Geräte je Tag, letzte 14 Tage</h3>${timeBars(d14.map(d=>[d,v(d,"geraete")]),"Geräte ohne Account je Tag",true)}</div><div class="card"><h3 style="margin-top:0">Lernzeit je Tag, letzte 14 Tage</h3>${timeBars(d14.map(d=>[d,v(d,"sekunden")]),"Lernzeit ohne Account je Tag")}</div></div>
+  <p class="small muted">Anonym gezählt seit dem 27.12.2026, nur auf der Website und ab etwa 15 Sekunden. Wer das war, ist nicht zu sehen. Wer an einem Tag mit Handy und Computer kommt, zählt als zwei Geräte.</p>`);
+}
 async function viewAdmin(app,id){
   if(!KU){ app.innerHTML=`<h1>Adminbereich</h1><div class="card"><p>Melde dich zuerst mit deinem Account an. Danach kommst du über denselben Link hierher zurück.</p><div class="row"><a class="btn primary" href="#/konto">Anmelden oder Account anlegen</a></div></div>`; return; }
   if(!SY.admin) return viewAdminCode(app);
@@ -4135,7 +4162,7 @@ async function viewAdmin(app,id){
   <div class="grid g4" style="margin:18px 0">${adStat(us.length,us.length===1?"Account":"Accounts")}${adStat(us.filter(u=>u.seen&&dayStr(new Date(u.seen))===t).length,"heute aktiv")}${adStat(dur(sv.reduce((a,u)=>a+sumT(u.save.time,d7),0)),"Lernzeit in 7 Tagen, alle zusammen")}${adStat(sv.length?Math.round(sv.reduce((a,u)=>a+u.save.elo.r,0)/sv.length):"–","Elo im Durchschnitt")}</div>
   <div class="card"><h3 style="margin-top:0">Lernzeit aller zusammen, letzte 14 Tage</h3>${timeBars(d14.map(d=>[d,sv.reduce((a,u)=>a+(u.save.time[d]||0),0)]),"Lernzeit aller zusammen je Tag")}</div>
   <h2>Alle Accounts</h2><p class="muted small">Klick auf einen Namen für alle Einzelheiten, auf eine Spalte zum Sortieren.</p><div class="tbl-wrap adtab" id="adTab"></div>
-  <p class="small muted">Lernzeit zählt, solange die App sichtbar ist und in den letzten 2 Minuten etwas getan wurde. Sie wird erst seit dem 26.12.2026 gemessen. Wer ohne Account lernt, taucht hier nicht auf.</p>`;
+  <p class="small muted">Lernzeit zählt, solange die App sichtbar ist und in den letzten 2 Minuten etwas getan wurde. Sie wird erst seit dem 26.12.2026 gemessen.</p>${guestStats(d14)}`;
   $("#adRe").onclick=()=>{ ADM=null; viewAdmin(app); }; adTable();
 }
 function viewStudent(app,u){
@@ -4172,7 +4199,7 @@ const WSTEPS = [
   ()=>`<h2 tabindex="-1">So ist die Seite aufgebaut</h2><p>Diese vier Stellen reichen, um dich überall zurechtzufinden.</p><div class="wk-lay"><div class="wk-map" aria-hidden="true"><div class="m">${AREAS.map(a=>`<span style="--c:${a.c}">${ic(a.ic)}</span>`).join("")}</div><div class="h"><span class="bg">☰</span><span class="cr">${ic("home")}<u></u></span>${ic("moon")}${ic("vol")}${ic("user")}</div><div class="s"><div class="he"><span>Weiterlernen</span></div><div class="ro"><i></i><i></i><i></i></div></div>${[1,2,3,4].map(n=>wkNo(n).replace("wk-n","wk-n n"+n)).join("")}</div>
    <ul class="wk-l">${wkRow(wkNo(1),"Menü","Hier wechselst du zwischen den sechs Bereichen. Auf kleinen Bildschirmen öffnest du es mit ☰.")}${wkRow(wkNo(2),"Weiterlernen","Der blaue Knopf auf der Startseite bringt dich immer zum nächsten Schritt.")}${wkRow(wkNo(3),"Wegweiser","Zeigt auf jeder Unterseite, wo du bist. Mit dem Haus kommst du zurück zum Start.")}${wkRow(wkNo(4),"Einstellungen","Dunkles Design, Soundeffekte und dein Account.")}</ul></div>`,
   ()=>`<h2 tabindex="-1">Das kannst du hier machen</h2><p>Alles ist in sechs Bereiche sortiert.</p><div class="wk-ar">${AREAS.map(a=>`<div style="--c:${a.c}"><span class="aic">${ic(a.ic)}</span><div><b>${esc(a.t)}</b><p>${esc(a.d)}</p>${["lernweg","praxis","fortschritt"].includes(a.id)?"":`<p class="pg">${esc(wkPages(a))}</p>`}</div></div>`).join("")}</div>`,
-  ()=>`<h2 tabindex="-1">So kommst du voran</h2><p>Drei Dinge, die gut zu wissen sind.</p><ul class="wk-l">${wkRow(ic("cards"),"Fällige Wörter","Karteikarten zeigen dir Wörter immer dann wieder, wenn eine Wiederholung ansteht. „Fällig“ heißt: heute dran.")}${wkRow(ic("medal"),"Elo-Punkte","Richtige Antworten bringen Punkte und neue Ränge, Fehler kosten welche.")}${KU||!KDB.url?wkRow(ic("user"),"Dein Fortschritt",KU?"Er wird in deinem Account gespeichert.":"Er bleibt auf diesem Gerät gespeichert."):wkRow(ic("user"),"Dein Fortschritt",'Ohne Account bleibt er nur auf diesem Gerät. Mit Account lernst du überall weiter. <a href="#/konto/neu">Account anlegen</a> oder <a href="#/konto/login">anmelden</a>')}</ul>
+  ()=>`<h2 tabindex="-1">So kommst du voran</h2><p>Drei Dinge, die gut zu wissen sind.</p><ul class="wk-l">${wkRow(ic("cards"),"Fällige Wörter","Karteikarten zeigen dir Wörter immer dann wieder, wenn eine Wiederholung ansteht. „Fällig“ heißt: heute dran.")}${wkRow(ic("medal"),"Elo-Punkte","Richtige Antworten bringen Punkte und neue Ränge, Fehler kosten welche.")}${KU||!KDB.url?wkRow(ic("user"),"Dein Fortschritt",KU?"Er wird in deinem Account gespeichert.":"Er bleibt auf diesem Gerät gespeichert."):wkRow(ic("user"),"Dein Fortschritt",'Ohne Account bleibt er nur auf diesem Gerät. Mit Account lernst du überall weiter. <a href="#/konto/neu">Account anlegen</a> oder <a href="#/konto/login">anmelden</a>'+(guestNote()?`<br>${guestNote()}`:""))}</ul>
    <div class="wk-go"><a class="btn primary" href="#/tests">${ic("cap")}<span>Einstufungstest<span>Du kannst schon etwas Italienisch</span></span></a><a class="btn" href="#/n/A1">${ic("play")}<span>Bei A1 anfangen<span>Du startest ganz von vorn</span></span></a></div>`];
 function welcome(){
   if(WK) return;
